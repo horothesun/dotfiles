@@ -203,7 +203,8 @@ function update_gems() {
 
 function update_brews() {
   echo "update_brews BEGIN"
-  init_jenv && init_pyenv && time ( brew update && brew upgrade && brew upgrade --cask; brew cleanup; reset_jenv )
+  init_jenv && init_pyenv && \
+    time ( brew update && brew upgrade --yes && brew upgrade --cask --yes; brew cleanup; reset_jenv )
   echo "update_brews END"
 }
 
