@@ -11,6 +11,8 @@ function M.setup()
   local t     = ls.text_node
   local i     = ls.insert_node
   local f     = ls.function_node
+  local fmt   = require("luasnip.extras.fmt").fmt
+  local rep   = require("luasnip.extras").rep
 
   local function module_name()
     local name = vim.fn.expand("%:r")
@@ -99,6 +101,122 @@ function M.setup()
       },
       { show_condition = is_test_file, }
     ),
+  })
+
+  ------------------------------------------------------------
+  -- 5. Snippet: newtype-based model definition
+  ------------------------------------------------------------
+  ls.add_snippets("haskell", {
+    s(
+      { trig = "model-newtype", name = "newtype-based model definition" },
+      fmt(
+        [[
+          newtype {} = {} {}
+            deriving (Eq, Show)
+        ]],
+        {
+          i(1, "Model"),
+          rep(1),
+          i(2, "Int"),
+        }
+      ),
+      {}
+    )
+  })
+
+  ------------------------------------------------------------
+  -- 6. Snippet: enum (data) model definition
+  ------------------------------------------------------------
+  ls.add_snippets("haskell", {
+    s(
+      { trig = "model-data", name = "data-based (enum) model definition" },
+      fmt(
+        [[
+          data {} =
+              CaseA
+            | CaseB
+            deriving (Eq, Show, Enum, Bounded)
+        ]],
+        {
+          i(1, "Model"),
+        }
+      ),
+      {}
+    )
+  })
+
+  ------------------------------------------------------------
+  -- 7. Snippet: record-based model definition
+  ------------------------------------------------------------
+  ls.add_snippets("haskell", {
+    s(
+      { trig = "model-record", name = "record-based model definition" },
+      fmt(
+        [[
+          data {} = {}
+            {{ {} :: !Int
+            , {} :: !String
+            }}
+            deriving (Eq, Show)
+        ]],
+        {
+          i(1, "Model"),
+          rep(1),
+          i(2, "fieldA"),
+          i(3, "fieldB"),
+        }
+      ),
+      {}
+    )
+  })
+
+  ------------------------------------------------------------
+  -- 8. Snippet: newtype-based DTO definition
+  ------------------------------------------------------------
+  ls.add_snippets("haskell", {
+    s(
+      { trig = "dto-newtype", name = "newtype-based DTO definition" },
+      fmt(
+        [[
+          newtype {} = {} {}
+            deriving (Generic, Eq, Show)
+            deriving (FromJSON) via {}
+        ]],
+        {
+          i(1, "DTO"),
+          rep(1),
+          i(2, "Int"),
+          rep(2),
+        }
+      ),
+      {}
+    )
+  })
+
+  ------------------------------------------------------------
+  -- 9. Snippet: record-based DTO definition
+  ------------------------------------------------------------
+  ls.add_snippets("haskell", {
+    s(
+      { trig = "dto-record", name = "record-based DTO definition" },
+      fmt(
+        [[
+          data {} = {}
+            {{ {} :: !Int
+            , {} :: !String
+            }}
+            deriving (Generic, Eq, Show)
+            deriving anyclass (FromJSON)
+        ]],
+        {
+          i(1, "DTO"),
+          rep(1),
+          i(2, "fieldA"),
+          i(3, "fieldB"),
+        }
+      ),
+      {}
+    )
   })
 end
 
