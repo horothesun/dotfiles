@@ -323,7 +323,7 @@ local function open_hackage(module_name, entity_name, package_id, anchor_type)
 
   if entity_name and entity_name ~= "" then
     anchor_type = anchor_type or "t"
-    url = url .. "#" .. anchor_type .. ":" .. vim.uri_encode(entity_name)
+    url = url .. "#" .. anchor_type .. ":" .. vim.uri.encode(entity_name)
   end
 
   log("Opening Hackage URL: " .. url)
@@ -530,14 +530,14 @@ local function open_local_haddock(module_name, entity_name, package_id, anchor_t
   end
 
   -- Source pages and Haddock API pages use different anchors.
-  local url = vim.uri_from_fname(page)
+  local url = vim.uri.from_fname(page)
 
   if entity_name and entity_name ~= "" then
     if is_source then
-      url = url .. "#" .. vim.uri_encode(entity_name)
+      url = url .. "#" .. vim.uri.encode(entity_name)
     else
       anchor_type = anchor_type or "t"
-      url = url .. "#" .. anchor_type .. ":" .. vim.uri_encode(entity_name)
+      url = url .. "#" .. anchor_type .. ":" .. vim.uri.encode(entity_name)
     end
   end
 
