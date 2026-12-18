@@ -35,7 +35,7 @@ function M.setup()
   end
 
   ------------------------------------------------------------
-  -- 1. Module header for src/ files
+  -- Module header for src/ files
   ------------------------------------------------------------
   ls.add_snippets("haskell", {
     s(
@@ -53,7 +53,7 @@ function M.setup()
   })
 
   ------------------------------------------------------------
-  -- 2. Test module header (imports + spec skeleton)
+  -- Test module header (imports + spec skeleton)
   ------------------------------------------------------------
   ls.add_snippets("haskell", {
     s(
@@ -74,7 +74,7 @@ function M.setup()
   })
 
   ------------------------------------------------------------
-  -- 3. Snippet: it-block
+  -- it-block
   ------------------------------------------------------------
   ls.add_snippets("haskell", {
     s(
@@ -89,7 +89,7 @@ function M.setup()
   })
 
   ------------------------------------------------------------
-  -- 4. Snippet: QuickCheck prop-block
+  -- QuickCheck prop-block
   ------------------------------------------------------------
   ls.add_snippets("haskell", {
     s(
@@ -104,7 +104,7 @@ function M.setup()
   })
 
   ------------------------------------------------------------
-  -- 5. Snippet: newtype-based model definition
+  -- newtype-based model definition
   ------------------------------------------------------------
   ls.add_snippets("haskell", {
     s(
@@ -125,20 +125,28 @@ function M.setup()
   })
 
   ------------------------------------------------------------
-  -- 6. Snippet: enum (data) model definition
+  -- data-based (enum) model definition
   ------------------------------------------------------------
   ls.add_snippets("haskell", {
     s(
-      { trig = "model-data", name = "data-based (enum) model definition" },
+      { trig = "model-enum", name = "data-based (enum) model definition" },
       fmt(
         [[
           data {} =
               CaseA
             | CaseB
             deriving (Eq, Show, Enum, Bounded)
+
+          encoded{} :: {} -> Text
+          encoded{} CaseA = "case_a"
+          encoded{} CaseB = "case_b"
         ]],
         {
           i(1, "Model"),
+          rep(1),
+          rep(1),
+          rep(1),
+          rep(1),
         }
       ),
       {}
@@ -146,7 +154,7 @@ function M.setup()
   })
 
   ------------------------------------------------------------
-  -- 7. Snippet: record-based model definition
+  -- record-based model definition
   ------------------------------------------------------------
   ls.add_snippets("haskell", {
     s(
@@ -155,7 +163,7 @@ function M.setup()
         [[
           data {} = {}
             {{ {} :: !Int
-            , {} :: !String
+            , {} :: !Text
             }}
             deriving (Eq, Show)
         ]],
@@ -171,7 +179,7 @@ function M.setup()
   })
 
   ------------------------------------------------------------
-  -- 8. Snippet: newtype-based DTO definition
+  -- newtype-based DTO definition
   ------------------------------------------------------------
   ls.add_snippets("haskell", {
     s(
@@ -194,7 +202,61 @@ function M.setup()
   })
 
   ------------------------------------------------------------
-  -- 9. Snippet: record-based DTO definition
+  -- data-based (enum) DTO definition
+  ------------------------------------------------------------
+  ls.add_snippets("haskell", {
+    s(
+      { trig = "dto-enum", name = "data-based (enum) DTO definition" },
+      fmt(
+        [[
+          data {} =
+              CaseA
+            | CaseB
+            deriving (Eq, Show, Enum, Bounded)
+
+          instance FromJSON {} where
+            parseJSON = withText "{}" $ \txt ->
+              either (fail . ("Parsing {} failed: " ++) . errorBundlePretty) pure $ runParser {} "" txt
+
+          instance ToJSON {} where
+              toJSON = String . encoded{}
+
+          encoded{} :: {} -> Text
+          encoded{} CaseA = "case_a"
+          encoded{} CaseB = "case_b"
+
+          {} :: Parser {}
+          {} =
+            let auxP = fromEncoderP encoded{}
+             in auxP CaseA <|> auxP CaseB
+
+          fromEncoderP :: (a -> Text) -> a -> Parser a
+          fromEncoderP encoder a = a <$ string (encoder a)
+        ]],
+        {
+          i(1, "DTO"),
+          rep(1),
+          rep(1),
+          rep(1),
+          i(2, "dtoP"),
+          rep(1),
+          rep(1),
+          rep(1),
+          rep(1),
+          rep(1),
+          rep(1),
+          rep(2),
+          rep(1),
+          rep(2),
+          rep(1),
+        }
+      ),
+      {}
+    )
+  })
+
+  ------------------------------------------------------------
+  -- record-based DTO definition
   ------------------------------------------------------------
   ls.add_snippets("haskell", {
     s(
@@ -203,7 +265,7 @@ function M.setup()
         [[
           data {} = {}
             {{ {} :: !Int
-            , {} :: !String
+            , {} :: !Text
             }}
             deriving (Generic, Eq, Show)
             deriving anyclass (FromJSON)
