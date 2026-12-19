@@ -67,7 +67,7 @@ end, { silent = true, desc = "Diagnostics float (enter)" })
 local group = vim.api.nvim_create_augroup("UserYankHighlight", { clear = true })
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = group,
-  callback = function() vim.highlight.on_yank { timeout = 200 } end,
+  callback = function() vim.hl.hl_op { op = "yank", timeout = 200 } end,
   desc = "highlight yanked text"
 })
 
