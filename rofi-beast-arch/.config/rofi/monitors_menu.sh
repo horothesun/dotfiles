@@ -43,7 +43,7 @@ SELECTED_INDEX=$(
     -sep '|' \
     -l "${MONITORS_OPTIONS_LENGTH}" \
     -theme "${HOME}/.config/rofi/monitors_menu.rasi" \
-    -dmenu -i -format i -p "Monitors menu"
+    -dmenu -sync -i -format i -p "Monitors menu"
 )
 
 if [[ -z "${SELECTED_INDEX}" ]]; then

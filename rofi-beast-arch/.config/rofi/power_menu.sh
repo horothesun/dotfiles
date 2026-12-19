@@ -57,7 +57,7 @@ SELECTED_INDEX=$(
     -sep '|' \
     -l "${POWER_MENU_OPTIONS_LENGTH}" \
     -theme "${HOME}/.config/rofi/power_menu.rasi" \
-    -dmenu -i -format i -p "Power menu"
+    -dmenu -sync -i -format i -p "Power menu"
 )
 
 if [[ -z "${SELECTED_INDEX}" ]]; then
