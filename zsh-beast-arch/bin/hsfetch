@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+# hsfetch - fastfetch-style overview of your Haskell toolchain versions.
+
+usage() {
+  cat <<'USAGE'
+Usage: hsfetch [-o MODE | --output MODE]
+
+Print the versions of ghcup, GHC, Stack, Cabal and HLS.
+
+Options:
+  -o, --output MODE   Output mode (default: normal)
+                        normal   logo and versions, side by side
+                        no-logo  versions only
+                        json     versions as a JSON object
+  -h, --help          Show this help
+USAGE
+}
+
+die() {
+  printf 'hsfetch: %s\n' "$1" >&2
+  printf "Try 'hsfetch --help' for more information.\n" >&2
+  exit 2
+}
+
+# ---- Arguments --------------------------------------------------------------
+output=normal
+while (( $# )); do
+  case $1 in
+    -o|--output)
+      (( $# >= 2 )) || die "option '$1' requires a value"
+      output=$2
+      shift 2
+      ;;
+    --output=*)
+      output=${1#*=}
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      die "unknown argument: $1"
+      ;;
+  esac
+done
+
+case $output in
+  normal|no-logo|json) ;;
+  *) die "invalid output mode '$output' (expected: normal, no-logo, json)" ;;
+esac
+
+# ---- Tools ------------------------------------------------------------------
+tools=(ghcup ghc stack cabal haskell-language-server-wrapper)
+declare -A labels=(
+  [ghcup]="GHCup"
+  [ghc]="GHC"
+  [stack]="Stack"
+  [cabal]="Cabal"
+  [haskell-language-server-wrapper]="HLS"
+)
+
+declare -A versions=()
+for tool in "${tools[@]}"; do
+  version=""
+  if command -v "$tool" >/dev/null 2>&1; then
+    version="$("$tool" --numeric-version 2>/dev/null)"
+  fi
+  versions[$tool]=$version
+done
+
+# ---- JSON mode --------------------------------------------------------------
+if [[ $output == json ]]; then
+  json_escape() {
+    local s=$1
+    s=${s//\\/\\\\}
+    s=${s//\"/\\\"}
+    printf '%s' "$s"
+  }
+
+  printf '{'
+  last=$(( ${#tools[@]} - 1 ))
+  for i in "${!tools[@]}"; do
+    tool=${tools[i]}
+    name=${labels[$tool],,}
+    if [[ -n ${versions[$tool]} ]]; then
+      value="\"$(json_escape "${versions[$tool]}")\""
+    else
+      value=null
+    fi
+    sep=,
+    (( i == last )) && sep=
+    printf '"%s":%s%s' "$name" "$value" "$sep"
+  done
+  printf '}\n'
+  exit 0
+fi
+
+# ---- Colours (only on a terminal, and never with NO_COLOR) ------------------
+rst="" key=""
+pal=("" "" "")
+if [[ -t 1 && -z ${NO_COLOR:-} ]]; then
+  rst=$'\e[0m'
+  key=$'\e[1;38;2;183;141;180m'
+  # Logo colours (24-bit): 0 = angle, 1 = lambda, 2 = equals sign
+  pal=(
+    $'\e[38;2;102;86;144m'
+    $'\e[38;2;101;87;145m'
+    $'\e[38;2;144;79;140m'
+  )
+fi
+
+# ---- Info column ------------------------------------------------------------
+title="Haskell Toolchain"
+info=("${key}${title}${rst}" "$(printf '%*s' "${#title}" '' | tr ' ' '-')")
+for tool in "${tools[@]}"; do
+  printf -v line '%s%-6s%s %s' "$key" "${labels[$tool]}:" "$rst" "${versions[$tool]:-not found}"
+  info+=("$line")
+done
+
+# ---- No-logo mode -----------------------------------------------------------
+if [[ $output == no-logo ]]; then
+  printf '%s\n' "${info[@]}"
+  exit 0
+fi
+
+# ---- Normal mode: logo next to the info -------------------------------------
+# Logo colour markers: @0 = angle, @1 = lambda, @2 = equals sign
+mapfile -t logo <<'EOF'
+@0"88888, @1"88888p
+ @0O8888q, @1'8888q,
+  @0"88888p @1"88888,  @2._____________
+   @0"88888, @1"88888p  @2"888888888888
+    @0O8888q, @1'8888q,  @2"YYYYYYYYYYY
+     @0"88888p @1"88888,
+      @0_88888" @1.p88888p  @2~qqqqqqqq
+     @0.p8888P @1_888888888  @2"8888888
+    @0q88888" @1_8888" @1O888q,  @2""""""
+   @0_88888" @1.p888P  @1"88888,
+ @0.p8888P @1q88888"     @1O8888q,
+@0q88888" @1_88888"       @1"88888,
+EOF
+
+# Visible width of the widest logo row (colour markers excluded)
+width=0
+for line in "${logo[@]}"; do
+  plain=${line//@[0-2]/}
+  (( ${#plain} > width )) && width=${#plain}
+done
+
+# Centre the info block vertically next to the logo
+rows=${#logo[@]}
+offset=$(( (rows - ${#info[@]}) / 2 ))
+(( offset < 0 )) && offset=0
+(( ${#info[@]} + offset > rows )) && rows=$(( ${#info[@]} + offset ))
+
+for (( i = 0; i < rows; i++ )); do
+  line=${logo[i]:-}
+  plain=${line//@[0-2]/}
+  for n in 0 1 2; do
+    line=${line//@$n/${pal[n]}}
+  done
+  idx=$(( i - offset ))
+  text=""
+  (( idx >= 0 )) && text="${info[idx]:-}"
+  printf '%s%s%*s   %s\n' "$line" "$rst" $(( width - ${#plain} )) '' "$text"
+done
