@@ -25,7 +25,7 @@
       "src": "https://github.com/sainnhe/gruvbox-material"
     },
     "haskell-tools.nvim": {
-      "rev": "2d0ee262650e8ef13780c50ae36232a0ecaa3bb7",
+      "rev": "dffda25b1f4927d71f761d594a270a2ea23a322e",
       "src": "https://github.com/Mrcjkb/haskell-tools.nvim"
     },
     "live-preview.nvim": {
